@@ -36,6 +36,7 @@ func (u *PaymentUseCase) Authorize(orderID string, amount int64) (*domain.Paymen
 
 	event := models.PaymentCompletedEvent{
 		EventID:       uuid.New().String(),
+		PaymentID:     p.ID,
 		OrderID:       p.OrderID,
 		Amount:        p.Amount,
 		CustomerEmail: "user@example.com",

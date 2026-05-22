@@ -1,4 +1,14 @@
 services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   rabbitmq:
     image: rabbitmq:3-management
     ports:
@@ -10,10 +20,32 @@ services:
       timeout: 5s
       retries: 5
 
+  order-service:
+    build:
+      context: .
+      dockerfile: AP2_Assignment2_Final/order-service/Dockerfile
+    env_file:
+      - .env
+    environment:
+      REDIS_ADDR: redis:6379
+      PAYMENT_SERVICE_ADDR: payment-service:50051
+    ports:
+      - "8080:8080"
+      - "50054:50054"
+    depends_on:
+      redis:
+        condition: service_healthy
+      payment-service:
+        condition: service_started
+
   payment-service:
     build:
       context: .
       dockerfile: AP2_Assignment2_Final/payment-service/Dockerfile
+    env_file:
+      - .env
+    environment:
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
     ports:
       - "50051:50051"
     depends_on:
@@ -24,6 +56,13 @@ services:
     build:
       context: .
       dockerfile: AP2_Assignment2_Final/notification-service/Dockerfile
+    env_file:
+      - .env
+    environment:
+      REDIS_ADDR: redis:6379
+      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672/
     depends_on:
+      redis:
+        condition: service_healthy
       rabbitmq:
         condition: service_healthy

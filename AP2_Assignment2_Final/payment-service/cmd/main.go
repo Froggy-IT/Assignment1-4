@@ -7,6 +7,7 @@ import (
 	"AP2_Assignment3/AP2_Assignment2_Final/payment-service/internal/usecase"
 	"log"
 	"net"
+	"os"
 
 	pb "AP2_Assignment3/AP2_Assignment2_Generated/proto/v1"
 
@@ -16,7 +17,12 @@ import (
 )
 
 func main() {
-	conn, err := amqp.Dial("amqp://guest:guest@rabbitmq:5672/")
+	rabbitURL := os.Getenv("RABBITMQ_URL")
+	if rabbitURL == "" {
+		rabbitURL = "amqp://guest:guest@rabbitmq:5672/"
+	}
+
+	conn, err := amqp.Dial(rabbitURL)
 	if err != nil {
 		log.Fatalf("failed to connect to rabbitmq: %v", err)
 	}
