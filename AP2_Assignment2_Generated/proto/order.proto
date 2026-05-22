@@ -1,0 +1,35 @@
+syntax = "proto3";
+
+package v1;
+
+option go_package = "AP2_Assignment3/AP2_Assignment2_Generated/proto/v1";
+
+service PaymentService {
+  rpc ProcessPayment (PaymentRequest) returns (PaymentResponse);
+}
+
+service OrderTrackingService {
+  rpc SubscribeToOrderUpdates (OrderRequest) returns (stream OrderStatusUpdate);
+}
+
+message OrderRequest {
+  string order_id = 1;
+  double amount = 2; 
+}
+
+message OrderStatusUpdate {
+  string order_id = 1;
+  string status = 2;
+  string updated_at = 3;
+}
+
+message PaymentRequest {
+  string order_id = 1;
+  double amount = 2;
+}
+
+message PaymentResponse {
+  string transaction_id = 1;
+  string status = 2;
+  string created_at = 3;
+}
